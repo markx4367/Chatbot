@@ -30,5 +30,5 @@ ChatBuddy AI is a lightweight and interactive chatbot built with Python and Stre
 ChatBuddy/
 │
 ├── app.py
-├── requirements.txt
-└── README.md
+└── requirements.txt
+
