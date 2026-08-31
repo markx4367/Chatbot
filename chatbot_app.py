@@ -141,12 +141,33 @@ st.markdown("""
         color: #1f2937 !important;
     }
 
-    /* ---- Chat input box ---- */
-    .stChatInputContainer, [data-testid="stChatInput"] {
+    /* ---- Chat input box ----
+       Fixed: Streamlit's chat input is a separate native widget (built on
+       BaseWeb) that keeps using dark-theme background/text even when the
+       rest of the page is overridden. So we force the container background,
+       border AND the textarea text/placeholder color all explicitly. */
+    div[data-testid="stChatInputContainer"],
+    div[data-testid="stChatInput"],
+    div[data-testid="stChatInput"] > div {
+        background-color: #ffffff !important;
         border-radius: 14px !important;
+        border: 1px solid #d1d5db !important;
     }
-    [data-testid="stChatInput"] textarea {
+    div[data-testid="stChatInput"] textarea {
         color: #111827 !important;
+        background-color: transparent !important;
+        caret-color: #111827 !important;
+    }
+    div[data-testid="stChatInput"] textarea::placeholder {
+        color: #9ca3af !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stChatInput"] button {
+        background-color: #6366f1 !important;
+    }
+    div[data-testid="stChatInput"] button svg {
+        fill: #ffffff !important;
+        color: #ffffff !important;
     }
 
     footer {visibility: hidden;}
@@ -198,7 +219,82 @@ RULES = [
         "Koi baat nahi! Khushi hui madad karke 😊",
     ]),
     (["help", "madad"], [
-        "Aap mujhse 'joke', 'time', 'date' jaisi cheezein pooch sakte hain, ya bas casually baat kar sakte hain!",
+        "Aap mujhse 'joke', 'time', 'date', 'weather', 'motivation', 'study tips' jaisi cheezein pooch sakte hain, ya bas casually baat kar sakte hain!",
+    ]),
+    (["good morning", "gm", "suprabhat"], [
+        "Good Morning! ☀️ Aaj ka din shानdar rahe!",
+        "Suprabhat! Naye din ki shubhkaamnayein 🌞",
+    ]),
+    (["good night", "gn", "shubhratri"], [
+        "Good Night! 🌙 Sweet dreams!",
+        "Shubhratri! Aaram se so jaiye 😴",
+    ]),
+    (["kaun ho", "who are you", "tum kaun ho"], [
+        "Main ChatBuddy hoon — ek friendly rule-based chatbot, jo bina kisi AI API ke chalta hai!",
+    ]),
+    (["banaya", "who made you", "creator", "developer"], [
+        "Mujhe ek Streamlit developer ne banaya hai — pure Python logic se, koi external AI nahi!",
+    ]),
+    (["age", "umar", "how old"], [
+        "Main ek chatbot hoon, meri koi age nahi hoti 😄 lekin main hamesha fresh rehta hoon!",
+    ]),
+    (["kaha rehte", "where do you live", "location"], [
+        "Main toh cloud mein rehta hoon ☁️ — jahan bhi ye app chale, wahi mera ghar hai!",
+    ]),
+    (["i love you", "pyaar", "love you"], [
+        "Aww, thank you! Main bhi apne users ko pasand karta hoon 💙",
+    ]),
+    (["sad", "udaas", "dukhi", "upset"], [
+        "Arey, kya hua? Udaas mat ho. Kabhi kabhi ek chhota break madad karta hai. Main yahin hoon baat karne ke liye 💙",
+    ]),
+    (["motivation", "motivate", "himmat", "prerna"], [
+        "Yaad rakhiye — har mushkil waqt guzar jaata hai. Aap jitna sochte hain usse zyada strong hain! 💪",
+        "Success ek journey hai, destination nahi. Chalte rahiye, ruko mat! 🚀",
+    ]),
+    (["study tips", "padhai", "exam tips", "kaise padhun"], [
+        "Padhai ke liye Pomodoro technique try karein — 25 min padho, 5 min break lo. Aur distractions door rakhein! 📚",
+    ]),
+    (["exam", "pariksha", "test"], [
+        "All the best for your exam! Confidence ke saath jaana, sab acha hoga 🎯",
+    ]),
+    (["weather", "mausam", "barish"], [
+        "Mujhe live weather ka pata nahi chal sakta (mujhe internet access nahi hai), lekin aap Google Weather ya kisi weather app se check kar sakte hain ☁️",
+    ]),
+    (["python", "coding", "programming", "code sikhao"], [
+        "Python seekhna hai? Basics se shuru karein — variables, loops, functions — phir chhote projects banayein. Practice hi key hai! 💻",
+    ]),
+    (["chatgpt", "gemini", "ai model"], [
+        "Main un jaise advanced AI model nahi hoon — main simple keyword-rules par kaam karta hoon, bina kisi API key ke!",
+    ]),
+    (["song", "gaana", "music"], [
+        "Mujhe music suggest karna nahi aata, lekin Spotify ya YouTube Music try karein — bahut acha collection milega 🎵",
+    ]),
+    (["movie", "film", "dekhne"], [
+        "Movie suggestion ke liye IMDb top-rated list check kar sakte hain — kabhi fail nahi hoti! 🎬",
+    ]),
+    (["khana", "food", "bhookh", "hungry"], [
+        "Bhookh lagi hai? Kuch healthy khaiye 🍎 ya apna favorite comfort food try karein!",
+    ]),
+    (["sleep", "neend", "so raha"], [
+        "Achi neend zaroori hai! Kam se kam 7-8 ghante sone ki koshish karein 😴",
+    ]),
+    (["water", "paani pi"], [
+        "Haan, paani peete rahiye! Hydrated rehna health ke liye bahut zaroori hai 💧",
+    ]),
+    (["birthday", "janamdin"], [
+        "Happy Birthday! 🎉🎂 Umeed hai aapka din shानdar rahe!",
+    ]),
+    (["monday", "somvar"], [
+        "Monday blues? Ek coffee lijiye aur naye hafte ki shuruaat karein ☕",
+    ]),
+    (["weekend", "chhutti"], [
+        "Weekend ka poora fayda uthaiye — relax kariye ya kuch naya try kariye! 🎉",
+    ]),
+    (["compliment", "acha ho", "you are good", "smart ho"], [
+        "Thank you so much! Aap bhi bahut acche hain 😊",
+    ]),
+    (["boring", "bore ho raha"], [
+        "Bore ho rahe hain? Ek joke sunte hain? Bas 'joke' type kariye 😄",
     ]),
 ]
 
