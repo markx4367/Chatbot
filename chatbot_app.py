@@ -11,6 +11,9 @@ import streamlit.components.v1 as components
 #
 # Includes a basic calculator: typing a plain math expression like
 # "25 * 4" or "(10 + 5) / 3" is detected and evaluated automatically.
+#
+# scrolling=False below turns off the outer iframe scrollbar; the
+# chat panel itself still scrolls internally (its own .messages div).
 # ------------------------------------------------------------------
 
 st.set_page_config(
@@ -47,8 +50,11 @@ CHATBOT_HTML = r"""<!DOCTYPE html>
 
   * { box-sizing: border-box; }
 
-  body {
+  html, body {
     margin: 0;
+    overflow: hidden;
+  }
+  body {
     min-height: 100vh;
     background:
       radial-gradient(circle at 15% 0%, #1c3a35 0%, transparent 45%),
@@ -566,4 +572,4 @@ CHATBOT_HTML = r"""<!DOCTYPE html>
 </html>
 """
 
-components.html(CHATBOT_HTML, height=760, scrolling=True)
+components.html(CHATBOT_HTML, height=760, scrolling=False)
