@@ -48,60 +48,68 @@ st.markdown("""
         margin-bottom: 0.4rem;
     }
 
-    /* ---- Chat message container ---- */
-    .stChatMessage {
+    /* ---- Custom chat bubbles ----
+       We no longer rely on Streamlit's internal st.chat_message DOM/testids
+       (those change across versions and silently break color overrides).
+       Instead we render our own bubble HTML below, so colors are 100%
+       guaranteed regardless of Streamlit version or light/dark theme. */
+    .chat-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+    }
+    .chat-row.user { flex-direction: row-reverse; }
+
+    .chat-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        border-radius: 50%;
+        background-color: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .chat-bubble {
         border-radius: 16px;
-        padding: 0.6rem 0.8rem;
-        margin-bottom: 0.5rem;
+        padding: 0.6rem 0.9rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        max-width: 78%;
+    }
+    .chat-bubble.assistant {
+        background-color: #ffffff !important;
         border: 1px solid #e5e7eb;
     }
-
-    /* Assistant bubble background */
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) {
-        background-color: #ffffff !important;
-    }
-
-    /* Assistant bubble TEXT — target the actual markdown/paragraph nodes directly.
-       This is the critical fix: Streamlit's own theme CSS applies color to
-       [data-testid="stMarkdownContainer"] p with higher specificity than a
-       generic wildcard "*" selector, so we must match it exactly. */
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"],
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"] p,
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"] * {
+    .chat-bubble.assistant .chat-text {
         color: #111827 !important;
     }
-
-    /* User bubble background */
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {
+    .chat-bubble.assistant .chat-time {
+        color: #6b7280 !important;
+    }
+    .chat-bubble.user {
         background-color: #6366f1 !important;
         border: 1px solid #6366f1;
     }
-
-    /* User bubble TEXT — same fix, white text on the purple bubble */
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"],
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] p,
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] * {
+    .chat-bubble.user .chat-text {
         color: #ffffff !important;
     }
-
-    div[data-testid="stChatMessageContent"] {
+    .chat-bubble.user .chat-time {
+        color: #e0e7ff !important;
+    }
+    .chat-text {
         font-size: 1rem;
         line-height: 1.5;
+        white-space: pre-wrap;
+        margin: 0;
     }
-
-    /* ---- Timestamp caption ----
-       Fixed: caption text also needs an explicit color, not just opacity,
-       otherwise it inherits invisible-on-white or invisible-on-purple text. */
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stCaptionContainer"],
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stCaptionContainer"] * {
-        color: #6b7280 !important;
-        opacity: 1 !important;
-    }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stCaptionContainer"],
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stCaptionContainer"] * {
-        color: #e0e7ff !important;
-        opacity: 1 !important;
+    .chat-time {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        margin-top: 0.25rem;
+        display: block;
     }
 
     /* ---- Quick-reply buttons ---- */
@@ -249,14 +257,29 @@ for col, option in zip(cols, quick_options):
         quick_clicked = option.split(" ", 1)[1]
 
 # ------------------------------------------------------------------
+# Helper: render one custom chat bubble (bypasses st.chat_message
+# internals entirely, so colors always apply correctly)
+# ------------------------------------------------------------------
+def render_bubble(role: str, content: str, time_str: str | None, placeholder=None):
+    avatar = "🤖" if role == "assistant" else "🧑"
+    time_html = f'<span class="chat-time">{time_str}</span>' if (show_timestamps and time_str) else ""
+    html = f"""
+    <div class="chat-row {role}">
+        <div class="chat-avatar">{avatar}</div>
+        <div class="chat-bubble {role}">
+            <p class="chat-text">{content}</p>
+            {time_html}
+        </div>
+    </div>
+    """
+    target = placeholder if placeholder else st
+    target.markdown(html, unsafe_allow_html=True)
+
+# ------------------------------------------------------------------
 # Render chat history
 # ------------------------------------------------------------------
 for msg in st.session_state.messages:
-    avatar = "🤖" if msg["role"] == "assistant" else "🧑"
-    with st.chat_message(msg["role"], avatar=avatar):
-        st.markdown(msg["content"])
-        if show_timestamps and "time" in msg:
-            st.caption(msg["time"])
+    render_bubble(msg["role"], msg["content"], msg.get("time"))
 
 # ------------------------------------------------------------------
 # Handle input (typed or quick-reply)
@@ -267,27 +290,21 @@ final_input = user_input or quick_clicked
 if final_input:
     now = datetime.now().strftime("%I:%M %p")
     st.session_state.messages.append({"role": "user", "content": final_input, "time": now})
-    with st.chat_message("user", avatar="🧑"):
-        st.markdown(final_input)
-        if show_timestamps:
-            st.caption(now)
+    render_bubble("user", final_input, now)
 
     reply = get_bot_reply(final_input)
+    now2 = datetime.now().strftime("%I:%M %p")
 
-    with st.chat_message("assistant", avatar="🤖"):
-        if typing_effect:
-            placeholder = st.empty()
-            shown = ""
-            for ch in reply:
-                shown += ch
-                placeholder.markdown(shown + "▌")
-                time.sleep(0.012)
-            placeholder.markdown(shown)
-        else:
-            st.markdown(reply)
-        now2 = datetime.now().strftime("%I:%M %p")
-        if show_timestamps:
-            st.caption(now2)
+    if typing_effect:
+        placeholder = st.empty()
+        shown = ""
+        for ch in reply:
+            shown += ch
+            render_bubble("assistant", shown + "▌", None, placeholder=placeholder)
+            time.sleep(0.012)
+        render_bubble("assistant", reply, now2, placeholder=placeholder)
+    else:
+        render_bubble("assistant", reply, now2)
 
     st.session_state.messages.append({"role": "assistant", "content": reply, "time": now2})
     st.rerun()
