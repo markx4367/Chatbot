@@ -1,4 +1,4 @@
-import streamlit as st
+ import streamlit as st
 import random
 import time
 from datetime import datetime
@@ -13,45 +13,110 @@ st.set_page_config(
 )
 
 # ------------------------------------------------------------------
-# Custom CSS for a nicer, more interactive look
+# Custom CSS — forced colors so it looks the same in light AND dark
+# Streamlit themes (fixes the "faded / low-contrast" look)
 # ------------------------------------------------------------------
 st.markdown("""
 <style>
+    /* ---- App background ---- */
     .stApp {
-        background: linear-gradient(180deg, #f7f9fc 0%, #eef2f9 100%);
+        background: linear-gradient(180deg, #f5f7fb 0%, #eef1f8 100%);
     }
+
+    /* ---- Header ---- */
     .main-header {
         text-align: center;
-        padding: 1.2rem 0 0.5rem 0;
+        padding: 1.4rem 0 0.6rem 0;
     }
     .main-header h1 {
-        font-size: 2.1rem;
-        margin-bottom: 0.1rem;
+        font-size: 2.3rem;
+        margin-bottom: 0.2rem;
+        color: #1f2937 !important;
+        font-weight: 800;
     }
     .main-header p {
-        color: #6b7280;
-        font-size: 0.95rem;
+        color: #4b5563 !important;
+        font-size: 1rem;
         margin-top: 0;
     }
-    .stChatMessage {
-        border-radius: 14px;
-        padding: 0.3rem 0.2rem;
+
+    /* ---- Quick options label ---- */
+    .quick-label {
+        color: #374151 !important;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 0.4rem;
     }
+
+    /* ---- Chat message container ---- */
+    .stChatMessage {
+        border-radius: 16px;
+        padding: 0.6rem 0.8rem;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        border: 1px solid #e5e7eb;
+    }
+
+    /* Assistant bubble */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) {
+        background-color: #ffffff !important;
+    }
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) * {
+        color: #111827 !important;
+    }
+
+    /* User bubble */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {
+        background-color: #6366f1 !important;
+        border: 1px solid #6366f1;
+    }
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) * {
+        color: #ffffff !important;
+    }
+
     div[data-testid="stChatMessageContent"] {
         font-size: 1rem;
+        line-height: 1.5;
     }
+
+    /* ---- Timestamp caption ---- */
+    .stCaption, [data-testid="stCaptionContainer"] {
+        opacity: 0.75;
+    }
+
+    /* ---- Quick-reply buttons ---- */
     .stButton>button {
         border-radius: 20px;
         border: 1px solid #d1d5db;
-        background-color: white;
-        padding: 0.25rem 0.9rem;
-        font-size: 0.85rem;
+        background-color: #ffffff;
+        color: #111827 !important;
+        padding: 0.35rem 0.9rem;
+        font-size: 0.88rem;
+        font-weight: 500;
+        transition: all 0.15s ease;
     }
     .stButton>button:hover {
         border-color: #6366f1;
-        color: #6366f1;
+        color: #6366f1 !important;
+        background-color: #eef2ff;
     }
+
+    /* ---- Sidebar ---- */
+    section[data-testid="stSidebar"] {
+        background-color: #ffffff;
+        border-right: 1px solid #e5e7eb;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #1f2937 !important;
+    }
+
+    /* ---- Chat input box ---- */
+    .stChatInputContainer, [data-testid="stChatInput"] {
+        border-radius: 14px !important;
+    }
+
     footer {visibility: hidden;}
+    #MainMenu {visibility: hidden;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -149,7 +214,7 @@ if "messages" not in st.session_state:
 # ------------------------------------------------------------------
 # Quick reply buttons
 # ------------------------------------------------------------------
-st.markdown("**Quick options:**")
+st.markdown('<div class="quick-label">Quick options:</div>', unsafe_allow_html=True)
 cols = st.columns(4)
 quick_options = ["👋 Hi", "😂 Joke sunao", "⏰ Time batao", "❓ Help"]
 quick_clicked = None
