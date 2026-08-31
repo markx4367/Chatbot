@@ -57,20 +57,31 @@ st.markdown("""
         border: 1px solid #e5e7eb;
     }
 
-    /* Assistant bubble */
+    /* Assistant bubble background */
     div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) {
         background-color: #ffffff !important;
     }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) * {
+
+    /* Assistant bubble TEXT — target the actual markdown/paragraph nodes directly.
+       This is the critical fix: Streamlit's own theme CSS applies color to
+       [data-testid="stMarkdownContainer"] p with higher specificity than a
+       generic wildcard "*" selector, so we must match it exactly. */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"],
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"] p,
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"] * {
         color: #111827 !important;
     }
 
-    /* User bubble */
+    /* User bubble background */
     div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {
         background-color: #6366f1 !important;
         border: 1px solid #6366f1;
     }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) * {
+
+    /* User bubble TEXT — same fix, white text on the purple bubble */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"],
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] p,
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stMarkdownContainer"] * {
         color: #ffffff !important;
     }
 
@@ -79,9 +90,18 @@ st.markdown("""
         line-height: 1.5;
     }
 
-    /* ---- Timestamp caption ---- */
-    .stCaption, [data-testid="stCaptionContainer"] {
-        opacity: 0.75;
+    /* ---- Timestamp caption ----
+       Fixed: caption text also needs an explicit color, not just opacity,
+       otherwise it inherits invisible-on-white or invisible-on-purple text. */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stCaptionContainer"],
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) [data-testid="stCaptionContainer"] * {
+        color: #6b7280 !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stCaptionContainer"],
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) [data-testid="stCaptionContainer"] * {
+        color: #e0e7ff !important;
+        opacity: 1 !important;
     }
 
     /* ---- Quick-reply buttons ---- */
@@ -100,6 +120,9 @@ st.markdown("""
         color: #6366f1 !important;
         background-color: #eef2ff;
     }
+    .stButton>button p {
+        color: inherit !important;
+    }
 
     /* ---- Sidebar ---- */
     section[data-testid="stSidebar"] {
@@ -113,6 +136,9 @@ st.markdown("""
     /* ---- Chat input box ---- */
     .stChatInputContainer, [data-testid="stChatInput"] {
         border-radius: 14px !important;
+    }
+    [data-testid="stChatInput"] textarea {
+        color: #111827 !important;
     }
 
     footer {visibility: hidden;}
